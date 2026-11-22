@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data: blob:; media-src * data: blob:; connect-src *; worker-src 'self' blob:; font-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harmonic Stream</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <header id="deck">
+    <div class="brand" title="Harmonic Stream">
+      <svg viewBox="0 0 220 56" width="190" height="48" aria-label="Harmonic Stream">
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B7BC4"/><stop offset="1" stop-color="#123C6B"/></linearGradient>
+          <linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB45A"/><stop offset="1" stop-color="#E87A1E"/></linearGradient>
+        </defs>
+        <circle cx="28" cy="28" r="25" fill="url(#lg1)" stroke="#0E2F55" stroke-width="1.5"/>
+        <ellipse cx="28" cy="16" rx="19" ry="10" fill="#fff" opacity=".22"/>
+        <g fill="url(#lg2)">
+          <rect x="12" y="26" width="4" height="8" rx="2"/>
+          <rect x="18" y="19" width="4" height="22" rx="2"/>
+          <rect x="24" y="12" width="4" height="36" rx="2"/>
+          <rect x="30" y="20" width="4" height="20" rx="2"/>
+          <rect x="36" y="24" width="4" height="12" rx="2"/>
+          <rect x="42" y="27" width="3" height="6" rx="1.5"/>
+        </g>
+        <text x="62" y="27" font-family="Verdana, 'DejaVu Sans', sans-serif" font-size="19" font-weight="700" fill="#1D4E89">Harmonic</text>
+        <text x="62" y="47" font-family="Verdana, 'DejaVu Sans', sans-serif" font-size="19" font-weight="700" fill="#E87A1E">Stream</text>
+      </svg>
+    </div>
+
+    <div class="transport" role="toolbar" aria-label="Playback controls">
+      <button class="round" id="btnPrev" title="Previous station" data-icon="prev"></button>
+      <button class="round big amber" id="btnPlay" title="Play / Pause" data-icon="play"></button>
+      <button class="round" id="btnStop" title="Stop" data-icon="stop"></button>
+      <button class="round" id="btnNext" title="Next station" data-icon="next"></button>
+      <button class="round small toggle" id="btnShuffle" title="Shuffle" data-icon="shuffle"></button>
+      <button class="round small toggle" id="btnRepeat" title="Repeat: off" data-icon="repeat"></button>
+      <button class="round small toggle" id="btnTimer" title="Sleep timer &amp; alarm" data-icon="clock"></button>
+      <button class="round small" id="btnRec" title="Record this station" data-icon="rec"></button>
+      <button class="round small toggle" id="btnFx" title="Audio effects (equalizer, leveler, visualizer)" data-icon="eq"></button>
+      <button class="round small toggle" id="btnMini" title="Mini player" data-icon="mini"></button>
+      <div class="volume">
+        <button class="round small" id="btnMute" title="Mute" data-icon="vol"></button>
+        <input type="range" id="volume" min="0" max="100" value="80" aria-label="Volume">
+      </div>
+    </div>
+
+    <div class="lcd" id="lcd">
+      <img id="lcdArt" class="lcd-art" width="48" height="48" alt="">
+      <div class="lcd-main">
+        <div class="lcd-title" id="lcdTitle">Harmonic Stream</div>
+        <div class="lcd-sub" id="lcdSub">Select a station to start listening</div>
+        <div class="lcd-badges" id="lcdBadges"></div>
+      </div>
+      <div class="lcd-right">
+        <div class="onair" id="onair"><span class="dot"></span><span id="onairText">STANDBY</span></div>
+        <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <canvas id="vis" class="vis" width="84" height="22" hidden></canvas>
+      </div>
+    </div>
+
+    <div class="search">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>
+      <input type="search" id="search" placeholder="Search WMMR, 93.3, Philadelphia…" autocomplete="off" spellcheck="false">
+    </div>
+    <button class="round small" id="btnSettings" title="Settings" data-icon="gear"></button>
+  </header>
+
+  <div id="body">
+    <aside id="left">
+      <button class="collapse" id="btnCollapse" title="Collapse sidebar" data-icon="chevron"></button>
+      <nav id="nav"></nav>
+    </aside>
+
+    <main id="center">
+      <div class="tabs" id="tabs" role="tablist">
+        <button class="tab" data-tab="tuner" role="tab">Regional Tuner</button>
+        <button class="tab" data-tab="states" role="tab">By State (PA/NY/NJ/DE)</button>
+        <button class="tab" data-tab="favs" role="tab">Favorites</button>
+        <button class="tab" data-tab="presets" role="tab">My Presets</button>
+        <button class="tab" data-tab="songs" role="tab">Song Log</button>
+      </div>
+
+      <section class="panel">
+        <div class="controls" id="controls">
+          <div class="group">
+            <span class="lbl">State</span>
+            <div class="pills" id="statePills"></div>
+          </div>
+          <div class="group">
+            <span class="lbl">Band</span>
+            <div class="seg" id="bandSeg">
+              <button data-band="all">All</button><button data-band="FM">FM</button><button data-band="AM">AM</button>
+            </div>
+          </div>
+          <div class="group">
+            <span class="lbl">Genre</span>
+            <select id="genreSel"></select>
+          </div>
+          <div class="group">
+            <span class="lbl">Sort</span>
+            <select id="sortSel">
+              <option value="clicks">Most Popular / Clicks</option>
+              <option value="az">A–Z Call Sign</option>
+              <option value="bitrate">Highest Bitrate</option>
+            </select>
+          </div>
+          <div class="group">
+            <label class="inline"><input type="checkbox" id="hideOffline"> Hide offline</label>
+            <button class="btn" id="btnScan" title="Test every stream and flag the ones that are down">Check Streams</button>
+          </div>
+          <button class="btn primary push" id="btnAdd">+ Add Custom Stream URL</button>
+        </div>
+
+        <div class="content" id="content"></div>
+      </section>
+    </main>
+
+    <aside id="right">
+      <div class="box">
+        <h3>Now Playing</h3>
+        <div id="np"></div>
+      </div>
+      <div class="box">
+        <h3>Lyrics</h3>
+        <div id="lyrics"></div>
+      </div>
+      <div class="box">
+        <h3>Station Info</h3>
+        <div id="info"></div>
+      </div>
+      <div class="box">
+        <h3>Quick-Tune Presets</h3>
+        <div class="quick" id="quick"></div>
+        <p class="hint">Click a button to tune. Right-click to clear a slot.</p>
+      </div>
+    </aside>
+  </div>
+
+  <footer id="statusbar">
+    <span id="statusMsg">Ready</span>
+    <span id="statusTimers"></span>
+    <span id="statusCount"></span>
+  </footer>
+</div>
+
+<div id="popup" class="popup" hidden></div>
+
+<dialog id="addDlg">
+  <form method="dialog" id="addForm" autocomplete="off">
+    <h2>Add Custom Stream URL</h2>
+    <label>Stream URL
+      <input type="url" id="addUrl" placeholder="https://example.com/live.mp3 or .m3u8" required>
+    </label>
+    <div class="row2">
+      <label>Call Sign / Name
+        <input type="text" id="addName" placeholder="WXYZ" maxlength="60" required>
+      </label>
+      <label>Frequency (optional)
+        <input type="text" id="addFreq" placeholder="93.3 or 1010" maxlength="8">
+      </label>
+    </div>
+    <div class="row3">
+      <label>State
+        <select id="addState"><option>PA</option><option>NY</option><option>NJ</option><option>DE</option></select>
+      </label>
+      <label>Band
+        <select id="addBand"><option>FM</option><option>AM</option></select>
+      </label>
+      <label>Genre
+        <input type="text" id="addGenre" placeholder="Rock, News, Jazz…" maxlength="40">
+      </label>
+    </div>
+    <label class="check"><input type="checkbox" id="addPlay" checked> Tune in right after saving</label>
+    <p class="err" id="addErr" hidden></p>
+    <div class="actions">
+      <button type="button" class="btn" id="addCancel">Cancel</button>
+      <button type="submit" class="btn primary">Save Station</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="folderDlg">
+  <form method="dialog" id="folderForm" autocomplete="off">
+    <h2>New Preset Folder</h2>
+    <label>Folder name
+      <input type="text" id="folderName" placeholder="Weekend Jazz" maxlength="40" required>
+    </label>
+    <div class="actions">
+      <button type="button" class="btn" id="folderCancel">Cancel</button>
+      <button type="submit" class="btn primary">Create</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="timerDlg">
+  <form method="dialog" id="timerForm" autocomplete="off">
+    <h2>Sleep Timer &amp; Alarm</h2>
+    <label>Sleep timer (fades out, then stops)
+      <select id="sleepSel">
+        <option value="0">Off</option><option value="15">15 minutes</option><option value="30">30 minutes</option>
+        <option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">90 minutes</option><option value="120">2 hours</option>
+      </select>
+    </label>
+    <hr>
+    <label class="check"><input type="checkbox" id="alarmOn"> Enable daily alarm</label>
+    <div class="row2">
+      <label>Time <input type="time" id="alarmTime" value="07:00"></label>
+      <label>Station <select id="alarmStation"></select></label>
+    </div>
+    <p class="hint2">The alarm plays while Harmonic Stream is running. Closing the window keeps it running in the tray.</p>
+    <div class="actions">
+      <button type="button" class="btn" id="timerClose">Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="setDlg">
+  <form method="dialog" id="setForm" autocomplete="off">
+    <h2>Settings</h2>
+    <label>Theme
+      <select id="setTheme"><option value="system">Match my system</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    </label>
+    <label class="check"><input type="checkbox" id="setResume"> Resume the last station when the app starts</label>
+    <label class="check"><input type="checkbox" id="setAutostart"> Start Harmonic Stream when I log in (minimized to the tray)</label>
+    <label class="check"><input type="checkbox" id="setTray"> Closing the window keeps the app running in the tray</label>
+    <label class="check"><input type="checkbox" id="setHotkeys"> Global hotkeys</label>
+    <p class="hint2">Ctrl+Alt+P play/pause • Ctrl+Alt+N next • Ctrl+Alt+B previous • Ctrl+Alt+] / [ volume up / down. Keyboard media keys always work.</p>
+    <hr>
+    <div class="actions" style="justify-content:flex-start">
+      <button type="button" class="btn" id="btnExport">Export backup…</button>
+      <button type="button" class="btn" id="btnImport">Import backup…</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <p class="hint2">A backup holds favorites, presets, folders, custom streams, the song log and settings. Exports are saved to Music/Harmonic Stream.</p>
+    <hr>
+    <div class="actions" style="justify-content:flex-start"><button type="button" class="btn" id="btnUpdateList">Update station list</button></div>
+    <p class="hint2">Pulls fresh stations from Radio Browser and iHeart for PA, NY, NJ and DE, and remembers them for next time. Takes about a minute.</p>
+    <hr>
+    <label>Update checks — GitHub repository (owner/name)
+      <input type="text" id="setRepo" placeholder="yourname/harmonic-stream" maxlength="100">
+    </label>
+    <div class="actions" style="justify-content:flex-start;align-items:center">
+      <label class="check" style="margin:0"><input type="checkbox" id="setAutoUpdate"> Check once a day</label>
+      <button type="button" class="btn" id="btnCheckUpdate">Check for updates</button>
+    </div>
+    <p class="hint2" id="setVersion"></p>
+    <p class="err" id="setNote" hidden></p>
+    <div class="actions"><button type="button" class="btn primary" id="setClose">Done</button></div>
+  </form>
+</dialog>
+
+<dialog id="fxDlg" class="wide">
+  <form method="dialog" id="fxForm" autocomplete="off">
+    <h2>Audio Effects</h2>
+    <label class="check"><input type="checkbox" id="eqOn"> Equalizer</label>
+    <div class="row2">
+      <label>Preset <select id="eqPreset"></select></label>
+      <label>&nbsp;<button type="button" class="btn" id="eqReset">Reset to flat</button></label>
+    </div>
+    <div id="eqBands" class="eqbands"></div>
+    <hr>
+    <div class="row2">
+      <label class="check"><input type="checkbox" id="levOn"> Volume leveler (evens out loud and quiet parts)</label>
+      <label>Strength <select id="levLevel"><option value="light">Light</option><option value="medium">Medium</option><option value="strong">Strong</option></select></label>
+    </div>
+    <hr>
+    <label>Visualizer on the display
+      <select id="visSel"><option value="off">Animated bars (default)</option><option value="bars">Live spectrum</option></select>
+    </label>
+    <p class="err" id="fxNote" hidden></p>
+    <div class="actions">
+      <button type="button" class="btn" id="fxRetry" hidden>Retry effects</button>
+      <button type="button" class="btn primary" id="fxClose">Done</button>
+    </div>
+  </form>
+</dialog>
+
+<audio id="audio" preload="none"></audio>
+<script src="node_modules/hls.js/dist/hls.min.js"></script>
+<script src="assets/stations-found.js"></script>
+<script src="assets/stations-iheart.js"></script>
+<script src="assets/stations-seed.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+{
+  "name": "harmonic-stream",
+  "productName": "Harmonic Stream",
+  "version": "1.0.0",
+  "description": "Free, open-source desktop radio jukebox for Linux (and Windows): live AM/FM streams from Pennsylvania, New York, New Jersey and Delaware.",
+  "main": "main.js",
+  "homepage": "https://harmonicstream.example.com",
+  "license": "MIT",
+  "author": {
+    "name": "Harmonic Stream",
+    "email": "harmonic-stream@example.com"
+  },
+  "scripts": {
+    "start": "electron . --no-sandbox",
+    "build-deb": "node scripts/build-deb.js",
+    "build-deb-all": "electron-builder --linux deb --x64 --arm64",
+    "build-win": "electron-builder --win nsis portable --x64",
+    "build-appimage": "electron-builder --linux AppImage --x64"
+  },
+  "dependencies": {
+    "hls.js": "^1.5.17"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.harmonicstream.app",
+    "productName": "Harmonic Stream",
+    "executableName": "harmonic-stream",
+    "copyright": "Copyright \u00a9 2026 Harmonic Stream",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "styles.css",
+      "renderer.js",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "linux": {
+      "target": [
+        {
+          "target": "deb",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "AudioVideo;Audio;Player;",
+      "icon": "assets/icon.png",
+      "maintainer": "Harmonic Stream <harmonic-stream@example.com>",
+      "synopsis": "Live PA / NY / NJ / DE radio jukebox",
+      "description": "Harmonic Stream is a classic desktop jukebox for live AM and FM radio streams from Pennsylvania, New York, New Jersey and Delaware.",
+      "desktop": {
+        "Name": "Harmonic Stream",
+        "Comment": "Live radio jukebox for PA, NY, NJ and DE",
+        "StartupWMClass": "harmonic-stream",
+        "Keywords": "radio;stream;music;fm;am;jukebox;",
+        "MimeType": "x-scheme-handler/harmonicstream;"
+      }
+    },
+    "deb": {
+      "packageCategory": "sound",
+      "priority": "optional",
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Harmonic Stream"
+    }
+  },
+  "keywords": [
+    "radio",
+    "internet-radio",
+    "fm",
+    "am",
+    "streaming",
+    "electron",
+    "linux",
+    "jukebox"
+  ]
+}
