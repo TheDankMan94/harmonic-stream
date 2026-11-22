@@ -33,7 +33,7 @@ sudo apt install ./harmonic-stream_*_amd64.deb
 
 ```bash
 sudo apt install -y git nodejs npm        # Node 18+ works; Node 20+ recommended
-git clone https://github.com/YOUR-USERNAME/harmonic-stream.git
+git clone https://github.com/TheDankMan94/harmonic-stream.git
 cd harmonic-stream
 npm install
 npm run build-deb
@@ -70,7 +70,7 @@ The app is **unsigned**, so Windows SmartScreen will show *"Windows protected yo
 2. In PowerShell:
 
 ```powershell
-git clone https://github.com/YOUR-USERNAME/harmonic-stream.git
+git clone https://github.com/TheDankMan94/harmonic-stream.git
 cd harmonic-stream
 npm install
 npm run build-win
@@ -87,7 +87,7 @@ Not supported or tested. Electron runs on macOS, and `electron-builder --mac` ma
 ### Run from source (any OS)
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/harmonic-stream.git
+git clone https://github.com/TheDankMan94/harmonic-stream.git
 cd harmonic-stream
 npm install
 npm start

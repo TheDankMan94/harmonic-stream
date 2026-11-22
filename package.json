@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Free, open-source desktop radio jukebox for Linux (and Windows): live AM/FM streams from Pennsylvania, New York, New Jersey and Delaware.",
   "main": "main.js",
-  "homepage": "https://harmonicstream.example.com",
+  "homepage": "https://github.com/TheDankMan94/harmonic-stream",
   "license": "MIT",
   "author": {
     "name": "Harmonic Stream",
@@ -116,5 +116,12 @@
     "electron",
     "linux",
     "jukebox"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheDankMan94/harmonic-stream.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TheDankMan94/harmonic-stream/issues"
+  }
 }
