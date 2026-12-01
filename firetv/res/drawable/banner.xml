@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180 dp launcher banner: app icon centered on the brand blue. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <size android:width="320dp" android:height="180dp" />
+            <gradient android:angle="270" android:startColor="#3B7BC4" android:endColor="#123C6B" />
+        </shape>
+    </item>
+    <item android:width="130dp" android:height="130dp" android:gravity="center">
+        <bitmap android:src="@drawable/icon" android:gravity="fill" />
+    </item>
+</layer-list>
