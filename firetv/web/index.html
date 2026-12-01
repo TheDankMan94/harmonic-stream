@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=960">
+  <title>Harmonic Stream TV</title>
+  <link rel="stylesheet" href="tv.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><span>Harmonic</span> <b>Stream</b></div>
+    <nav id="tabs">
+      <button class="f tab" data-tab="all">Stations</button>
+      <button class="f tab" data-tab="favs">Favorites</button>
+      <button class="f tab" data-tab="recent">Recent</button>
+      <button class="f tab" data-tab="songs">Song Log</button>
+    </nav>
+    <div class="search"><input class="f" type="search" id="search" placeholder="Search WMMR, 93.3, Philly…" autocomplete="off" spellcheck="false" readonly></div>
+  </header>
+
+  <div id="filters">
+    <button class="f chip" id="fState"></button>
+    <button class="f chip" id="fBand"></button>
+    <button class="f chip" id="fGenre"></button>
+    <button class="f chip" id="fSort"></button>
+    <span id="count"></span>
+  </div>
+
+  <main>
+    <section id="list"></section>
+
+    <aside>
+      <div class="np">
+        <img id="art" alt="" hidden>
+        <div class="np-text">
+          <div id="status">STANDBY</div>
+          <div id="title">Pick a station</div>
+          <div id="artist"></div>
+          <div id="station"></div>
+        </div>
+      </div>
+      <div class="transport">
+        <button class="f" id="bPrev" aria-label="Previous station">⏮</button>
+        <button class="f" id="bPlay" aria-label="Play or pause">▶</button>
+        <button class="f" id="bNext" aria-label="Next station">⏭</button>
+        <button class="f" id="bFav" aria-label="Favorite">☆</button>
+      </div>
+      <div class="transport">
+        <button class="f wide" id="bLyrics">Lyrics</button>
+        <button class="f wide" id="bSleep">Sleep: off</button>
+      </div>
+      <p class="hint">☰ Menu: favorite the highlighted station<br>⏯ play/pause · ⏪ ⏩ previous/next</p>
+    </aside>
+  </main>
+
+  <footer id="msg"></footer>
+</div>
+
+<div id="overlay" hidden>
+  <h2 id="lyrTitle"></h2>
+  <div id="lyrText"></div>
+  <p class="hint">▲ ▼ scroll · Back to close</p>
+</div>
+
+<audio id="audio" preload="none"></audio>
+<script src="hls.min.js"></script>
+<script src="curated.js"></script>
+<script src="stations-found.js"></script>
+<script src="stations-iheart.js"></script>
+<script src="stations-seed.js"></script>
+<script src="tv.js"></script>
+</body>
+</html>
